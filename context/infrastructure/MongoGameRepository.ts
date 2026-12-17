@@ -1,7 +1,10 @@
+import {Collection, MongoClient} from "mongodb";
 import {GameRepository} from "@/context/domain/GameRepository";
-import {Game} from "@/context/domain/Game";
-import {MongoClient} from "mongodb";
+import {Game, GamePrimitives} from "@/context/domain/Game";
 import {GameId} from "@/context/domain/GameId";
+import {onceIndexed} from "@/context/infrastructure/mongoIndexes";
+
+type GameDocument = GamePrimitives;
 
 export class MongoGameRepository implements GameRepository {
 
@@ -9,27 +12,17 @@ export class MongoGameRepository implements GameRepository {
     }
 
     public async insert(game: Game): Promise<void> {
-        const gamePrimitives = game.toPrimitives();
-        await this.getCollection().insertOne({
-            id: gamePrimitives.id,
-            ownerName: gamePrimitives.ownerName,
-            members: gamePrimitives.members
-        });
+        const {id, ownerName, members, details} = game.toPrimitives();
+        await (await this.getCollection()).insertOne({id, ownerName, members, details});
     }
 
     public async update(game: Game): Promise<void> {
-        const gamePrimitives = game.toPrimitives();
-        await this.getCollection().updateOne({id: gamePrimitives.id}, {
-            $set: {
-                ownerName: gamePrimitives.ownerName,
-                members: gamePrimitives.members,
-                assigment: gamePrimitives.assigment
-            }
-        });
+        const {id, ownerName, members, assigment, details} = game.toPrimitives();
+        await (await this.getCollection()).updateOne({id}, {$set: {ownerName, members, assigment, details}});
     }
 
     public async get(id: GameId): Promise<Game | null> {
-        const dbGame = await this.getCollection().findOne({id: id.toString()});
+        const dbGame = await (await this.getCollection()).findOne({id: id.toString()});
         if (!dbGame) {
             return null;
         }
@@ -37,21 +30,16 @@ export class MongoGameRepository implements GameRepository {
             id: dbGame.id,
             ownerName: dbGame.ownerName,
             members: dbGame.members,
-            assigment: dbGame.assigment
+            assigment: dbGame.assigment ?? undefined,
+            details: dbGame.details ?? undefined,
         });
     }
 
-    private getCollection() {
-        return this.mongoClient.db('secret-santa').collection<{
-            id: string,
-            ownerName: string,
-            members: {
-                name: string,
-                secret: string,
-                membersToAvoid: string[]
-            }[],
-            assigment?: Record<string, string>
-        }>('games');
+    private getCollection(): Promise<Collection<GameDocument>> {
+        const collection = this.mongoClient.db('secret-santa').collection<GameDocument>('games');
+        // Every query is by `id`: without this index each lookup scans the whole collection,
+        // and nothing prevented two games with the same id.
+        return onceIndexed(collection, () => collection.createIndex({id: 1}, {unique: true, name: 'id_unique'}));
     }
 
 }

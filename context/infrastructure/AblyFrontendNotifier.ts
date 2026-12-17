@@ -3,14 +3,14 @@ import Ably from "ably";
 
 export class AblyFrontendNotifier implements FrontendNotifier {
 
+    private readonly client: Ably.Rest;
+
+    constructor(apiKey: string) {
+        this.client = new Ably.Rest(apiKey);
+    }
+
     public async notify<T>(channel: string, name: string, event: T): Promise<void> {
-        const ablyApiKey = process.env.ABLY_API_KEY;
-        if (!ablyApiKey) {
-            throw new Error('Ably API key not found');
-        }
-        const client = new Ably.Rest(ablyApiKey);
-        const ablyChannel = client.channels.get(channel);
-        await ablyChannel.publish(name, event);
+        await this.client.channels.get(channel).publish(name, event);
     }
 
 }

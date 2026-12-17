@@ -1,15 +1,30 @@
-import { InputHTMLAttributes } from "react";
-import { cn } from "@/lib/tailwindUtil";
+import {InputHTMLAttributes, useId} from "react";
+import {cn} from "@/lib/tailwindUtil";
 
-type InputProps = InputHTMLAttributes<HTMLInputElement>;
+interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+    label: string;
+    error?: string;
+}
 
-export default function Input(props: InputProps) {
-    const { className, ...inputProps } = props;
+export default function Input({className, label, error, id, ...inputProps}: InputProps) {
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+    const errorId = `${inputId}-error`;
     return (
-        <input {...inputProps}
-            className={cn(
-                'w-full bg-white/50 border-2 border-primary/20 focus:border-primary text-primary px-6 py-4 rounded-xl outline-none transition-all duration-200 placeholder:text-primary/40 font-medium',
-                className
-            )} />
+        <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
+            <label htmlFor={inputId} className="text-sm font-semibold text-ink/80">{label}</label>
+            <input
+                id={inputId}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? errorId : undefined}
+                {...inputProps}
+                className={cn(
+                    'h-13 w-full rounded-2xl border-2 border-ink/10 bg-paper px-4 text-lg font-medium text-ink',
+                    'outline-none transition-colors placeholder:text-ink/35',
+                    'focus:border-primary focus:bg-white',
+                    error && 'border-secondary/60 focus:border-secondary',
+                )}/>
+            {error && <p id={errorId} className="text-sm font-medium text-secondary">{error}</p>}
+        </div>
     );
 }

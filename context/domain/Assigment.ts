@@ -3,6 +3,10 @@ import {IllegalStateException} from "@/context/domain/exception/IllegalStateExce
 import {MemberSecret} from "@/context/domain/MemberSecret";
 import {MemberName} from "@/context/domain/MemberName";
 
+/**
+ * Who gives a present to whom. Givers are identified by their secret, receivers by their name.
+ * (The class keeps its historical spelling because it matches the field persisted in MongoDB.)
+ */
 export class Assigment {
 
     constructor(private readonly value: { giver: MemberSecret, receiver: MemberName }[]) {
@@ -10,8 +14,8 @@ export class Assigment {
 
     public static fromPrimitives(primitives: Record<string, string>) {
         return new Assigment(Object.entries(primitives).map(([giver, receiver]) => ({
-                giver: MemberSecret.create(giver),
-                receiver: MemberName.create(receiver)
+                giver: new MemberSecret(giver),
+                receiver: new MemberName(receiver)
             })
         ));
     }
@@ -20,13 +24,8 @@ export class Assigment {
         return new Assigment([]);
     }
 
-    public toPrimitives(): { [key: string]: string } {
-        return this.value.reduce((acc, {giver, receiver}) => {
-            return {
-                ...acc,
-                [giver.toString()]: receiver.toString()
-            };
-        }, {});
+    public toPrimitives(): Record<string, string> {
+        return Object.fromEntries(this.value.map(({giver, receiver}) => [giver.toString(), receiver.toString()]));
     }
 
     public add(member: Member, memberToAssign: Member) {
@@ -41,6 +40,10 @@ export class Assigment {
             throw new IllegalStateException('Member has no assignment');
         }
         this.value.splice(this.value.findIndex(({giver}) => giver.equals(member.secret)), 1);
+    }
+
+    public receiverOf(member: Member): MemberName | undefined {
+        return this.value.find(({giver}) => giver.equals(member.secret))?.receiver;
     }
 
     private hasGiver(member: Member) {

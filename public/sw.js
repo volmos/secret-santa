@@ -1,28 +1,40 @@
-// Minimal Service Worker
-self.addEventListener('install', () => {
-    self.skipWaiting();
+// Service worker: shows notifications, both Web Push ones (page closed) and local ones (page open).
+self.addEventListener('install', () => self.skipWaiting());
+
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+
+// A Web Push message sent by the server: {title, body, url}.
+self.addEventListener('push', (event) => {
+    let message = {title: 'Amigo invisible', body: 'Hay novedades en tu sorteo', url: '/'};
+    try {
+        message = {...message, ...event.data?.json()};
+    } catch {
+        // Not JSON: keep the generic message.
+    }
+    const url = new URL(message.url, self.location.origin).href;
+    event.waitUntil(self.registration.showNotification(message.title, {
+        body: message.body,
+        icon: '/icon.svg',
+        badge: '/icon.svg',
+        tag: `secret-santa-${new URL(url).pathname}`,
+        data: {url},
+    }));
 });
 
-self.addEventListener('activate', () => {
-    // Optional: claim clients immediately so we don't have to reload
-    return self.clients.claim();
-});
-
-// We can handle notification clicks here in the future
+// Focus the game tab (or open it) when a notification is clicked.
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    event.waitUntil(
-        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-            if (clientList.length > 0) {
-                let client = clientList[0];
-                for (let i = 0; i < clientList.length; i++) {
-                    if (clientList[i].focused) {
-                        client = clientList[i];
-                    }
-                }
-                return client.focus();
+    const url = event.notification.data?.url ?? '/';
+    event.waitUntil((async () => {
+        const windows = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+        const existing = windows.find((client) => client.url === url) ?? windows[0];
+        if (existing) {
+            await existing.focus();
+            if (existing.url !== url && 'navigate' in existing) {
+                await existing.navigate(url);
             }
-            return self.clients.openWindow('/');
-        })
-    );
+            return;
+        }
+        await self.clients.openWindow(url);
+    })());
 });

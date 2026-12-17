@@ -5,7 +5,7 @@ import {EventBus} from "@/lib/ddd/EventBus";
 import {GameFinder} from "@/context/domain/service/GameFinder";
 import {NotOwnerMemberException} from "@/context/domain/exception/NotOwnerMemberException";
 
-    export class GameResolver {
+export class GameResolver {
 
     private readonly gameFinder: GameFinder;
 
@@ -21,7 +21,7 @@ import {NotOwnerMemberException} from "@/context/domain/exception/NotOwnerMember
         }
         game.resolve();
         await this.gameRepository.update(game);
-        this.eventBus.publish(game.pullDomainEvents());
+        await this.eventBus.publish(game.pullDomainEvents());
     }
 
 }
