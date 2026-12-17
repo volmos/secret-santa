@@ -1,6 +1,7 @@
 import {Crown, Mail} from "lucide-react";
 import type {PublicMember} from "@/context/application/GameRetriever";
 import Avatar from "@/components/Avatar";
+import Card from "@/components/Card";
 import RemoveMemberButton from "@/app/[gameId]/RemoveMemberButton";
 import {cn} from "@/lib/tailwindUtil";
 
@@ -13,10 +14,10 @@ export default function MemberList({members, myName, removableIn}: {
     // Show myself first, then everybody else in joining order.
     const sorted = [...members].sort((a, b) => Number(b.name === myName) - Number(a.name === myName));
     return (
-        <section aria-labelledby="members-title">
-            <h2 id="members-title" className="mb-3 flex items-baseline justify-between">
+        <Card role="region" aria-labelledby="members-title">
+            <h2 id="members-title" className="mb-4 flex items-center justify-between">
                 <span className="font-display text-2xl text-primary">Participantes</span>
-                <span className="rounded-full bg-primary/10 px-3 py-0.5 text-sm font-bold text-primary">{members.length}</span>
+                <span className="rounded-full bg-linear-to-b from-gold-light to-gold px-3 py-0.5 text-sm font-bold text-night ring-1 ring-gold-dark/40">{members.length}</span>
             </h2>
             <ul className="grid gap-2 sm:grid-cols-2">
                 {sorted.map((member, i) => {
@@ -26,8 +27,8 @@ export default function MemberList({members, myName, removableIn}: {
                         <li key={member.name}
                             style={{animationDelay: `${Math.min(i, 10) * 40}ms`}}
                             className={cn(
-                                'flex animate-fade-in items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-ink/5',
-                                isMe && 'ring-2 ring-primary/40',
+                                'flex animate-fade-in items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-ink/5',
+                                isMe && 'bg-gold-light/25 ring-2 ring-gold',
                             )}>
                             <Avatar name={member.name}/>
                             <div className="min-w-0 flex-1">
@@ -35,7 +36,7 @@ export default function MemberList({members, myName, removableIn}: {
                                     <span className="truncate font-semibold text-ink">{member.name}</span>
                                     {isMe && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white uppercase">Tú</span>}
                                     {member.isOwner && (
-                                        <span title="Organiza el sorteo" className="text-accent">
+                                        <span title="Organiza el sorteo" className="text-gold-dark">
                                             <Crown className="size-4" aria-label="Organiza"/>
                                         </span>
                                     )}
@@ -54,6 +55,6 @@ export default function MemberList({members, myName, removableIn}: {
                     );
                 })}
             </ul>
-        </section>
+        </Card>
     );
 }

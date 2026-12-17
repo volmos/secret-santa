@@ -1,9 +1,22 @@
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
+const longDateFormatter = new Intl.DateTimeFormat('es-ES', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'});
+const monthFormatter = new Intl.DateTimeFormat('es-ES', {month: 'short', timeZone: 'UTC'});
 const currencyFormatter = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR', maximumFractionDigits: 0});
 
 /** "jue, 24 dic" for a YYYY-MM-DD date. */
 export function formatExchangeDate(isoDate: string) {
     return dateFormatter.format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** "jueves, 24 de diciembre" for a YYYY-MM-DD date. */
+export function formatLongDate(isoDate: string) {
+    return longDateFormatter.format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** Day of the month and short month ("24", "dic") for a calendar tile. */
+export function calendarParts(isoDate: string) {
+    const date = new Date(`${isoDate}T00:00:00Z`);
+    return {day: String(date.getUTCDate()), month: monthFormatter.format(date).replace('.', '')};
 }
 
 export function formatBudget(euros: number) {

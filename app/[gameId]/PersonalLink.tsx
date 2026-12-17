@@ -4,6 +4,7 @@ import {useState, useTransition} from "react";
 import {Check, Copy, Smartphone, X} from "lucide-react";
 import {getPersonalLink} from "@/app/actions";
 import Button from "@/components/Button";
+import Card from "@/components/Card";
 import {isError} from "@/lib/result";
 import {cn} from "@/lib/tailwindUtil";
 
@@ -36,16 +37,16 @@ export default function PersonalLink({gameId, className}: { gameId: string, clas
     if (!link) {
         return (
             <div className={cn('flex flex-col items-center gap-1', className)}>
-                <Button variant="ghost" size="sm" onClick={open} loading={isPending}>
+                <Button variant="sky" size="sm" onClick={open} loading={isPending}>
                     <Smartphone className="size-4" aria-hidden/> Abrir en otro dispositivo
                 </Button>
-                {error && <p role="alert" className="text-sm text-secondary">{error}</p>}
+                {error && <p role="alert" className="text-sm text-secondary-light">{error}</p>}
             </div>
         );
     }
 
     return (
-        <div className={cn('relative flex animate-fade-in flex-col items-center gap-4 rounded-3xl border-2 border-dashed border-primary/25 p-5 text-center', className)}>
+        <Card className={cn('flex animate-fade-in flex-col items-center gap-4 text-center', className)}>
             <button type="button" onClick={() => setLink(undefined)} aria-label="Cerrar"
                     className="absolute top-3 right-3 cursor-pointer rounded-full p-1.5 text-ink/50 hover:bg-ink/5 hover:text-ink">
                 <X className="size-4"/>
@@ -65,6 +66,6 @@ export default function PersonalLink({gameId, className}: { gameId: string, clas
             <Button size="sm" variant={copied ? 'primary' : 'secondary'} onClick={copy}>
                 {copied ? <><Check className="size-4" aria-hidden/> ¡Copiado!</> : <><Copy className="size-4" aria-hidden/> Copiar enlace</>}
             </Button>
-        </div>
+        </Card>
     );
 }
