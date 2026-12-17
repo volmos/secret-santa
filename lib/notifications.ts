@@ -79,8 +79,8 @@ export async function notify(title: string, body: string) {
     const registration = await navigator.serviceWorker.ready;
     await registration.showNotification(title, {
         body,
-        icon: '/icon.svg',
-        badge: '/icon.svg',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
         tag: `secret-santa-${location.pathname}`,
         data: {url: location.href},
     });

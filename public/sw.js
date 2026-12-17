@@ -14,8 +14,8 @@ self.addEventListener('push', (event) => {
     const url = new URL(message.url, self.location.origin).href;
     event.waitUntil(self.registration.showNotification(message.title, {
         body: message.body,
-        icon: '/icon.svg',
-        badge: '/icon.svg',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
         tag: `secret-santa-${new URL(url).pathname}`,
         data: {url},
     }));
