@@ -2,77 +2,122 @@
 
 import {useEffect, useRef} from "react";
 import {useRouter} from "next/navigation";
-import type {FrontendMessage} from "@/context/application/FrontendBroadcaster";
 import {notify} from "@/lib/notifications";
 
-const POLLING_INTERVAL_MS = 5000;
+/** How often an open, visible page checks for changes. */
+const VISIBLE_INTERVAL_MS = 10_000;
+/** In a background tab (only when it has to show local notifications). Browsers throttle timers to ~1/min anyway. */
+const HIDDEN_INTERVAL_MS = 60_000;
 
 /**
- * Keeps the game page fresh. Every message just triggers a server refresh: the server is the
- * single source of truth and decides what this visitor may see (e.g. only their own result).
+ * Keeps the game page fresh by polling a tiny fingerprint of what this visitor sees, and only
+ * refreshing the page (a full server render) when it changed. The server stays the single source
+ * of truth and decides what this visitor may see (e.g. only their own result).
  *
- * Uses Ably when configured, otherwise polls (handy for local development).
+ * Changes are rare (people join over days), so this costs a few small requests per open page
+ * and needs no realtime service. Pages with the tab hidden stop polling, unless they must show
+ * local notifications, and catch up as soon as they become visible again.
  */
-export function useGameUpdates({gameId, realtime, myName, enabled, localNotifications}: {
+export function useGameUpdates({gameId, fingerprint, enabled, pollInBackground}: {
     gameId: string,
-    realtime: boolean,
-    myName?: string,
+    /** Fingerprint of the data currently rendered. */
+    fingerprint: string,
     enabled: boolean,
-    /** Show notifications from the page itself (only when Web Push isn't configured, to avoid duplicates). */
-    localNotifications: boolean,
+    pollInBackground: boolean,
 }) {
     const router = useRouter();
-    const myNameRef = useRef(myName);
+    const lastSeen = useRef(fingerprint);
     useEffect(() => {
-        myNameRef.current = myName;
-    }, [myName]);
+        lastSeen.current = fingerprint;
+    }, [fingerprint]);
 
     useEffect(() => {
         if (!enabled) {
             return;
         }
-        // Phones suspend background tabs: catch up when the page becomes visible again.
-        const onVisible = () => document.visibilityState === 'visible' && router.refresh();
-        document.addEventListener('visibilitychange', onVisible);
+        let stopped = false;
+        let checking = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
 
-        const onMessage = (message: FrontendMessage) => {
-            router.refresh();
-            if (!localNotifications || document.visibilityState === 'visible') {
+        const check = async () => {
+            if (checking) {
                 return;
             }
-            if (message.name === 'new-member' && message.data.name !== myNameRef.current) {
-                void notify('Nuevo participante 🎁', `¡${message.data.name} se ha apuntado al sorteo!`);
-            } else if (message.name === 'resolved') {
-                void notify('¡Sorteo hecho! 🎲', 'Entra para descubrir a quién le regalas.');
+            checking = true;
+            try {
+                const response = await fetch(`/${gameId}/status`, {cache: 'no-store'});
+                if (!response.ok) {
+                    return;
+                }
+                const {fingerprint: current} = await response.json() as { fingerprint: string };
+                if (!stopped && current !== lastSeen.current) {
+                    lastSeen.current = current;
+                    router.refresh();
+                }
+            } catch {
+                // Offline or a transient error: the next check will catch up.
+            } finally {
+                checking = false;
             }
         };
 
-        let cleanupTransport: () => void;
-        if (realtime) {
-            let cancelled = false;
-            let close = () => {
-                cancelled = true;
-            };
-            import('ably').then((ably) => {
-                if (cancelled) {
-                    return;
-                }
-                // The browser build is UMD: depending on the bundler interop, exports may live under `default`.
-                const {Realtime} = 'Realtime' in ably ? ably : (ably as unknown as { default: typeof ably }).default;
-                const client = new Realtime({authUrl: '/api/ably-auth'});
-                client.channels.get(gameId).subscribe(message =>
-                    onMessage({name: message.name, data: message.data} as FrontendMessage));
-                close = () => client.close();
-            });
-            cleanupTransport = () => close();
-        } else {
-            const interval = setInterval(() => router.refresh(), POLLING_INTERVAL_MS);
-            cleanupTransport = () => clearInterval(interval);
-        }
-
-        return () => {
-            document.removeEventListener('visibilitychange', onVisible);
-            cleanupTransport();
+        const schedule = () => {
+            clearTimeout(timer);
+            const visible = document.visibilityState === 'visible';
+            if (stopped || (!visible && !pollInBackground)) {
+                return;
+            }
+            timer = setTimeout(async () => {
+                await check();
+                schedule();
+            }, visible ? VISIBLE_INTERVAL_MS : HIDDEN_INTERVAL_MS);
         };
-    }, [gameId, realtime, enabled, localNotifications, router]);
+
+        // Phones suspend background tabs: check right away when the page becomes visible again.
+        const onVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                void check();
+            }
+            schedule();
+        };
+
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        schedule();
+        return () => {
+            stopped = true;
+            clearTimeout(timer);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+        };
+    }, [gameId, enabled, pollInBackground, router]);
+}
+
+/**
+ * Shows local notifications for changes that arrive while the tab is in the background
+ * (only used when Web Push isn't configured, to avoid duplicates).
+ */
+export function useLocalChangeNotifications({memberNames, isResolved, myName, enabled}: {
+    memberNames: string[],
+    isResolved: boolean,
+    myName?: string,
+    enabled: boolean,
+}) {
+    const membersKey = memberNames.join('\n');
+    const previous = useRef({membersKey, isResolved});
+
+    useEffect(() => {
+        const before = previous.current;
+        previous.current = {membersKey, isResolved};
+        if (!enabled || document.visibilityState === 'visible') {
+            return;
+        }
+        const known = new Set(before.membersKey.split('\n'));
+        for (const name of membersKey.split('\n')) {
+            if (name && name !== myName && !known.has(name)) {
+                void notify('Nuevo participante 🎁', `¡${name} se ha apuntado al sorteo!`);
+            }
+        }
+        if (isResolved && !before.isResolved) {
+            void notify('¡Sorteo hecho! 🎲', 'Entra para descubrir a quién le regalas.');
+        }
+    }, [membersKey, isResolved, myName, enabled]);
 }

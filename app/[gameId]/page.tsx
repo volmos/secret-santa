@@ -1,7 +1,7 @@
 import type {Metadata} from "next";
 import GameView from "@/app/[gameId]/GameView";
-import {loadGame} from "@/app/[gameId]/loadGame";
-import {getPushPublicKey, isRealtimeEnabled} from "@/context/context";
+import {gameFingerprint, loadGame} from "@/app/[gameId]/loadGame";
+import {getPushPublicKey} from "@/context/context";
 
 type Props = { params: Promise<{ gameId: string }> };
 
@@ -21,7 +21,7 @@ export default async function GamePage({params}: Props) {
     const game = await loadGame(gameId);
     return (
         <main className="flex flex-1 flex-col">
-            <GameView gameId={gameId} game={game} realtime={isRealtimeEnabled()} pushPublicKey={getPushPublicKey()}/>
+            <GameView gameId={gameId} game={game} fingerprint={gameFingerprint(game)} pushPublicKey={getPushPublicKey()}/>
         </main>
     );
 }

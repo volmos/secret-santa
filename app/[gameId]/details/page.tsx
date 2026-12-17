@@ -1,5 +1,5 @@
 import {redirect} from "next/navigation";
-import DetailsForm from "@/app/[gameId]/detalles/DetailsForm";
+import DetailsForm from "@/app/[gameId]/details/DetailsForm";
 import {loadGame} from "@/app/[gameId]/loadGame";
 
 export const metadata = {title: 'Datos del sorteo', robots: {index: false}};

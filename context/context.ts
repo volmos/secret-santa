@@ -7,19 +7,15 @@ import {MemberRemover} from "@/context/application/MemberRemover";
 import {GameDetailsUpdater} from "@/context/application/GameDetailsUpdater";
 import {WishesUpdater} from "@/context/application/WishesUpdater";
 import {MemberAuthenticator} from "@/context/application/MemberAuthenticator";
-import {FrontendBroadcaster} from "@/context/application/FrontendBroadcaster";
 import {PushSubscriber} from "@/context/application/PushSubscriber";
 import {PushNotificationSender} from "@/context/application/PushNotificationSender";
 import {GameRepository} from "@/context/domain/GameRepository";
-import {FrontendNotifier} from "@/context/domain/FrontendNotifier";
 import {PushSubscriptionRepository} from "@/context/domain/push/PushSubscriptionRepository";
 import {InMemoryEventBus} from "@/context/infrastructure/InMemoryEventBus";
 import {MongoGameRepository} from "@/context/infrastructure/MongoGameRepository";
 import {MemoryGameRepository} from "@/context/infrastructure/MemoryGameRepository";
 import {MongoPushSubscriptionRepository} from "@/context/infrastructure/MongoPushSubscriptionRepository";
 import {MemoryPushSubscriptionRepository} from "@/context/infrastructure/MemoryPushSubscriptionRepository";
-import {AblyFrontendNotifier} from "@/context/infrastructure/AblyFrontendNotifier";
-import {NoopFrontendNotifier} from "@/context/infrastructure/NoopFrontendNotifier";
 import {WebPushSender} from "@/context/infrastructure/WebPushSender";
 import {getMongoClient} from "@/context/infrastructure/mongodb";
 
@@ -39,11 +35,6 @@ function createPushSubscriptionRepository(): PushSubscriptionRepository {
     return mongoUri ? new MongoPushSubscriptionRepository(getMongoClient(mongoUri)) : new MemoryPushSubscriptionRepository();
 }
 
-function createFrontendNotifier(): FrontendNotifier {
-    const ablyApiKey = process.env.ABLY_API_KEY;
-    return ablyApiKey ? new AblyFrontendNotifier(ablyApiKey) : new NoopFrontendNotifier();
-}
-
 function getVapidConfig() {
     const publicKey = process.env.VAPID_PUBLIC_KEY;
     const privateKey = process.env.VAPID_PRIVATE_KEY;
@@ -53,17 +44,12 @@ function getVapidConfig() {
     return {publicKey, privateKey, subject: process.env.VAPID_SUBJECT || 'mailto:noreply@example.com'};
 }
 
-/** Whether browsers can subscribe to live updates (otherwise they poll). */
-export const isRealtimeEnabled = () => !!process.env.ABLY_API_KEY;
-
 /** Public VAPID key browsers need to subscribe to push notifications, if push is configured. */
 export const getPushPublicKey = () => getVapidConfig()?.publicKey;
 
 const gameRepository = createGameRepository();
 const pushSubscriptionRepository = createPushSubscriptionRepository();
 const eventBus = new InMemoryEventBus();
-
-new FrontendBroadcaster(createFrontendNotifier(), eventBus);
 
 const vapid = getVapidConfig();
 if (vapid) {

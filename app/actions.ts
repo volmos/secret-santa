@@ -165,7 +165,7 @@ export async function getPersonalLink(gameId: string): Promise<Result<{ url: str
     const requestHeaders = await headers();
     const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host');
     const protocol = requestHeaders.get('x-forwarded-proto') ?? (host?.startsWith('localhost') ? 'http' : 'https');
-    const url = `${protocol}://${host}/${gameId}/entrar/${memberSecret}`;
+    const url = `${protocol}://${host}/${gameId}/join/${memberSecret}`;
     const qrSvg = await QRCode.toString(url, {type: 'svg', margin: 1, color: {dark: '#24332a', light: '#ffffff'}});
     return successResult({url, qrSvg});
 }

@@ -10,7 +10,7 @@ You can access the live application here: [Secret Santa](https://secretsanta.vic
 ## Features
 - **Modern Web Application**: Built with Next.js, leveraging its App Router for routing and server-side rendering capabilities.
 - **Domain-Driven Design (DDD)**: Backend follows DDD principles, implemented within the `context` directory.
-- **Real-time Updates**: User updates are delivered via WebSockets using the Ably service.
+- **Live Updates**: Open game pages check for changes every few seconds (only while visible) and refresh when something changed. No realtime service is needed.
 - **MongoDB for Persistence**: All application data is stored in a MongoDB database.
 - **Reusable UI Components**: React-based UI components stored in the `components` directory.
 - **Shared Utilities**: The `lib` directory contains shared utilities for both frontend and backend functionality.
@@ -52,22 +52,20 @@ Ensure you have the following installed:
 The following environment variables are used by the application:
 
 - `MONGODB_URI`: MongoDB connection string.
-- `ABLY_API_KEY`: API key for the Ably service (real-time updates).
 - `SECRET_KEY`: 64 hex characters (32 bytes) used to encrypt the member token stored in cookies. Generate one with `openssl rand -hex 32`.
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` *(optional)*: enable Web Push notifications. Generate them with `npx web-push generate-vapid-keys`.
 - `VAPID_SUBJECT` *(optional)*: contact for push services, as `mailto:you@example.com` or an `https://` URL.
 
 Without the VAPID keys, notifications are only shown while the game page is open in a tab.
 
-`MONGODB_URI`, `ABLY_API_KEY` and `SECRET_KEY` are required in production. **In development they are optional**: without `MONGODB_URI` games are kept in memory,
-without `ABLY_API_KEY` pages poll for changes every few seconds, and without `SECRET_KEY` a fixed development key is used.
+`MONGODB_URI` and `SECRET_KEY` are required in production. **In development they are optional**: without `MONGODB_URI` games are kept in memory,
+and without `SECRET_KEY` a fixed development key is used.
 So `npm install && npm run dev` is enough to try the app locally.
 
 Create a `.env.local` file in the root directory and add the variables:
 
 ```env
 MONGODB_URI=your-mongodb-uri
-ABLY_API_KEY=your-ably-api-key
 SECRET_KEY=your-secret-key
 ```
 
@@ -111,7 +109,7 @@ This application is deployed on Vercel. Follow these steps to deploy:
 
 1. Push your code to a GitHub repository.
 2. Link the repository to your Vercel account.
-3. Add the required environment variables (`MONGODB_URI`, `ABLY_API_KEY`, `SECRET_KEY`) in the Vercel dashboard, plus the `VAPID_*` ones for push notifications.
+3. Add the required environment variables (`MONGODB_URI`, `SECRET_KEY`) in the Vercel dashboard, plus the `VAPID_*` ones for push notifications.
 4. Deploy the project.
 
 ---
@@ -127,5 +125,4 @@ This project is licensed under the [MIT License](LICENSE).
 - [Next.js](https://nextjs.org/)
 - [Vercel](https://vercel.com/)
 - [MongoDB](https://www.mongodb.com/)
-- [Ably](https://ably.com/)
 

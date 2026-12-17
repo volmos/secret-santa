@@ -100,7 +100,7 @@ describe('InMemoryEventBus', () => {
         const bus = new InMemoryEventBus();
         const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
         bus.subscribe(GameResolvedEvent, () => {
-            throw new Error('Ably down');
+            throw new Error('Push service down');
         });
 
         await expect(bus.publish(new GameResolvedEvent(GameId.create(generateUuid())))).resolves.toBeUndefined();

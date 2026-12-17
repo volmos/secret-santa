@@ -4,7 +4,7 @@ import {useEffect} from "react";
 import Link from "next/link";
 import {Hourglass, Pencil, UserX} from "lucide-react";
 import type {RetrieveGameResponse} from "@/context/application/GameRetriever";
-import {useGameUpdates} from "@/app/[gameId]/useGameUpdates";
+import {useGameUpdates, useLocalChangeNotifications} from "@/app/[gameId]/useGameUpdates";
 import {rememberGame} from "@/lib/recentGames";
 import {registerServiceWorker, subscribeToPush} from "@/lib/notifications";
 import Card from "@/components/Card";
@@ -22,16 +22,21 @@ import PersonalLink from "@/app/[gameId]/PersonalLink";
 interface GameViewProps {
     gameId: string;
     game: RetrieveGameResponse;
-    realtime: boolean;
+    /** Fingerprint of `game`, to detect when it's stale. */
+    fingerprint: string;
     pushPublicKey?: string;
 }
 
-export default function GameView({gameId, game, realtime, pushPublicKey}: GameViewProps) {
+export default function GameView({gameId, game, fingerprint, pushPublicKey}: GameViewProps) {
     const {me, members, details, isResolved, minMembers, maxMembersToAvoid} = game;
     const ownerName = members.find(m => m.isOwner)?.name ?? 'quien organiza';
 
-    // After the draw only wishes can change, and only the giver cares: keep listening while there's a result to show.
-    useGameUpdates({gameId, realtime, myName: me?.name, enabled: !isResolved || !!me, localNotifications: !pushPublicKey});
+    // After the draw only wishes can change, and only the giver cares: keep checking while there's a result to show.
+    const watching = !isResolved || !!me;
+    // Without Web Push, the page itself shows the notifications, so it keeps checking in the background.
+    const localNotifications = watching && !pushPublicKey;
+    useGameUpdates({gameId, fingerprint, enabled: watching, pollInBackground: localNotifications});
+    useLocalChangeNotifications({memberNames: members.map(m => m.name), isResolved, myName: me?.name, enabled: localNotifications});
 
     useEffect(() => {
         void registerServiceWorker().then(() => {
@@ -81,7 +86,7 @@ export default function GameView({gameId, game, realtime, pushPublicKey}: GameVi
                 </div>
                 <GameSummary details={details}/>
                 {me.isOwner && (
-                    <Link href={`/${gameId}/detalles`}
+                    <Link href={`/${gameId}/details`}
                           className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary/70 hover:text-primary">
                         <Pencil className="size-4" aria-hidden/>
                         {details.title || details.budget || details.exchangeDate ? 'Editar datos del sorteo' : 'Añadir nombre, presupuesto o fecha'}
