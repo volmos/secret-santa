@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+    /* Festive palette */
     --color-primary: #2c5f2d;
     --color-primary-light: #97bc62;
     --color-primary-dark: #1e4220;
@@ -9,27 +10,50 @@
     --color-secondary-dark: #8e1b1b;
     --color-accent: #f2b705;
     --color-accent-light: #ffe7a3;
+    --color-gold: #f2c14e;
+    --color-gold-light: #ffe9a8;
+    --color-gold-dark: #b8862a;
     --color-cream: #f0ead6;
     --color-paper: #fdfbf7;
+    --color-snow: #fbfaf6;
+    --color-frost: #dce8f5;
     --color-ink: #24332a;
+
+    /* Winter night */
+    --color-night: #0b1d3a;
+    --color-night-light: #17365f;
+    --color-night-dark: #060f22;
 
     --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
     --font-display: var(--font-yeseva), Georgia, serif;
 
-    --shadow-card: 0 1px 2px rgb(36 51 42 / 0.06), 0 12px 32px -12px rgb(36 51 42 / 0.22);
-    --shadow-button: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 6px 16px -6px rgb(36 51 42 / 0.45);
+    --shadow-card: 0 2px 4px rgb(6 15 34 / 0.25), 0 24px 48px -16px rgb(6 15 34 / 0.65);
+    --shadow-button: 0 1px 0 rgb(255 255 255 / 0.3) inset, 0 8px 20px -8px rgb(6 15 34 / 0.6);
+    --shadow-glow: 0 0 24px rgb(242 193 78 / 0.55);
 
-    --animate-fade-in: fade-in 0.5s ease-out both;
-    --animate-pop: pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    --animate-fade-in: fade-in 0.6s ease-out both;
+    --animate-pop: pop 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both;
     --animate-wiggle: wiggle 2.4s ease-in-out infinite;
-    --animate-confetti: confetti 1.4s ease-out forwards;
+    --animate-confetti: confetti 1.6s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+    --animate-twinkle: twinkle 4s ease-in-out infinite;
+    --animate-bulb: bulb 3s ease-in-out infinite;
+    --animate-float: float 4s ease-in-out infinite;
+    --animate-shake: shake 0.7s ease-in-out both;
+    --animate-lid-off: lid-off 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    --animate-rays: rays 18s linear infinite;
+    --animate-rise: rise 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) 0.25s both;
+    --animate-shimmer: shimmer 3.5s linear infinite;
+    --animate-aurora: aurora 18s ease-in-out infinite alternate;
+    --animate-candy: candy 1.2s linear infinite;
+    --animate-sway: sway 5s ease-in-out infinite;
+    --animate-sleigh: sleigh 46s linear infinite;
 
     @keyframes fade-in {
-        from { opacity: 0; transform: translateY(8px); }
+        from { opacity: 0; transform: translateY(12px); }
         to { opacity: 1; transform: translateY(0); }
     }
     @keyframes pop {
-        from { opacity: 0; transform: scale(0.6); }
+        from { opacity: 0; transform: scale(0.5); }
         to { opacity: 1; transform: scale(1); }
     }
     @keyframes wiggle {
@@ -42,27 +66,93 @@
         from { opacity: 1; transform: translate(0, 0) rotate(0deg); }
         to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
     }
+    @keyframes twinkle {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 1; }
+    }
+    @keyframes bulb {
+        0%, 100% { opacity: 1; filter: brightness(1.15) drop-shadow(0 0 6px currentColor); }
+        50% { opacity: 0.45; filter: brightness(0.8) drop-shadow(0 0 0 transparent); }
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+    }
+    @keyframes shake {
+        0%, 100% { transform: rotate(0) scale(1); }
+        15% { transform: rotate(-9deg) scale(1.05); }
+        30% { transform: rotate(8deg) scale(1.08); }
+        45% { transform: rotate(-7deg) scale(1.1); }
+        60% { transform: rotate(6deg) scale(1.12); }
+        75% { transform: rotate(-3deg) scale(1.14); }
+    }
+    @keyframes lid-off {
+        to { transform: translate(-70px, -190px) rotate(-38deg); opacity: 0; }
+    }
+    @keyframes rays {
+        to { transform: rotate(360deg); }
+    }
+    @keyframes rise {
+        from { opacity: 0; transform: translateY(40px) scale(0.6); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shimmer {
+        from { background-position: 200% center; }
+        to { background-position: -200% center; }
+    }
+    @keyframes aurora {
+        from { transform: translate3d(-8%, 0, 0) scale(1); }
+        to { transform: translate3d(8%, 4%, 0) scale(1.15); }
+    }
+    @keyframes sway {
+        0%, 100% { rotate: -4deg; }
+        50% { rotate: 4deg; }
+    }
+    @keyframes sleigh {
+        0% { transform: translate(-30vw, 6vh) rotate(-6deg); }
+        28% { transform: translate(130vw, -4vh) rotate(-3deg); }
+        100% { transform: translate(130vw, -4vh) rotate(-3deg); }
+    }
+    @keyframes candy {
+        to { background-position: 40px 0; }
+    }
 }
 
 @layer base {
     html {
-        background-color: var(--color-cream);
-        background-image: url("/background.svg");
-        background-size: 260px;
-        color-scheme: light;
+        background-color: var(--color-night-dark);
+        color-scheme: dark;
     }
 
     body {
-        @apply text-ink antialiased;
+        @apply text-snow antialiased;
     }
 
     ::selection {
-        @apply bg-accent-light text-ink;
+        @apply bg-gold text-night;
     }
 
     :focus-visible {
-        @apply outline-2 outline-offset-2 outline-primary;
+        @apply outline-2 outline-offset-2 outline-gold;
     }
+}
+
+@utility text-gold-foil {
+    background-image: linear-gradient(100deg, #b8862a 0%, #ffe9a8 22%, #f2c14e 40%, #fff6d6 50%, #f2c14e 60%, #b8862a 80%, #ffe9a8 100%);
+    background-size: 200% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+@utility candy-stripes {
+    background-image: repeating-linear-gradient(-45deg, #c62828 0 10px, #d93a36 10px 20px);
+    background-size: 40px 40px;
+}
+
+/* Text sitting directly on the night sky needs a soft shadow to stay readable over stars and snow. */
+@utility text-on-sky {
+    text-shadow: 0 1px 12px rgb(6 15 34 / 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {

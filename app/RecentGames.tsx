@@ -3,6 +3,7 @@
 import {useSyncExternalStore} from "react";
 import Link from "next/link";
 import {ChevronRight} from "lucide-react";
+import GlassPanel from "@/components/GlassPanel";
 import {getRecentGames, RecentGame, STORAGE_KEY} from "@/lib/recentGames";
 
 const empty: RecentGame[] = [];
@@ -28,25 +29,27 @@ export default function RecentGames() {
     }
     return (
         <section aria-labelledby="recent-games" className="animate-fade-in">
-            <h2 id="recent-games" className="mb-3 text-sm font-bold tracking-[0.2em] text-primary/70 uppercase">
+            <h2 id="recent-games" className="mb-3 text-sm font-bold tracking-[0.25em] text-gold-light/80 uppercase text-on-sky">
                 Tus sorteos
             </h2>
-            <ul className="divide-y divide-ink/5 overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-ink/5">
+            <GlassPanel className="overflow-hidden">
+            <ul className="divide-y divide-white/10">
                 {games.map(game => (
                     <li key={game.id}>
-                        <Link href={`/${game.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-cream/40">
+                        <Link href={`/${game.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/10">
                             <span className="text-2xl" aria-hidden>{game.resolved ? '🎁' : '🎄'}</span>
                             <span className="flex-1">
-                                <span className="block font-semibold text-ink">{game.title ?? `Como ${game.myName}`}</span>
-                                <span className="block text-sm text-ink/60">
+                                <span className="block font-semibold text-snow">{game.title ?? `Como ${game.myName}`}</span>
+                                <span className="block text-sm text-snow/65">
                                     {game.title && `${game.myName} · `}{game.members} participantes · {game.resolved ? 'sorteo hecho' : 'esperando el sorteo'}
                                 </span>
                             </span>
-                            <ChevronRight className="size-5 text-ink/30" aria-hidden/>
+                            <ChevronRight className="size-5 text-gold-light/60" aria-hidden/>
                         </Link>
                     </li>
                 ))}
             </ul>
+            </GlassPanel>
         </section>
     );
 }

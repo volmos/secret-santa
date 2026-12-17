@@ -27,7 +27,7 @@ export default function ResolvePanel({gameId, memberCount, minMembers}: {
     });
 
     return (
-        <Card className="flex flex-col items-center gap-4 border-2 border-secondary/15 text-center">
+        <Card className="flex flex-col items-center gap-4 text-center ring-2 ring-gold/60">
             {confirming ? (
                 <>
                     <div>
@@ -47,6 +47,7 @@ export default function ResolvePanel({gameId, memberCount, minMembers}: {
                 </>
             ) : (
                 <>
+                    <h2 className="font-display text-2xl text-primary">¿Listos para el sorteo?</h2>
                     <Button variant="festive" size="lg" className="w-full" disabled={missing > 0} onClick={() => setConfirming(true)}>
                         <Dices className="size-5" aria-hidden/> Hacer el sorteo
                     </Button>

@@ -1,8 +1,12 @@
 import type {Metadata, Viewport} from "next";
 import localFont from "next/font/local";
-import Image from "next/image";
 import Link from "next/link";
 import {ReactNode} from "react";
+import NightSky from "@/components/scene/NightSky";
+import Snowfall from "@/components/scene/Snowfall";
+import ChristmasLights from "@/components/scene/ChristmasLights";
+import HangingOrnaments from "@/components/scene/HangingOrnaments";
+import SnowyVillage from "@/components/scene/SnowyVillage";
 import "./globals.css";
 
 const montserrat = localFont({
@@ -28,30 +32,35 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    themeColor: "#2c5f2d",
+    themeColor: "#0b1d3a",
+    colorScheme: "dark",
 };
 
 export default function RootLayout({children}: Readonly<{ children: ReactNode }>) {
     return (
         <html lang="es" className={`${montserrat.variable} ${yeseva.variable}`}>
-        <body className="font-sans">
-        <div
-            className="mx-auto flex min-h-dvh max-w-xl flex-col overflow-hidden bg-white shadow-2xl sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-[2rem]">
-            <header>
-                <Image src="/socks.svg" alt="" width={752} height={343} priority className="w-full select-none"/>
-                <Link href="/" className="-mt-2 block text-center">
-                    <span className="font-display text-[2.75rem] text-secondary min-[400px]:text-5xl sm:text-6xl">Amigo invisible</span>
-                </Link>
+        <body className="relative min-h-dvh overflow-x-hidden font-sans">
+        <NightSky/>
+        <Snowfall/>
+        <div className="relative z-10 flex min-h-dvh flex-col">
+            <header className="relative pt-9">
+                <ChristmasLights/>
+                <HangingOrnaments/>
+                <div className="relative z-20 mx-auto max-w-xl px-2 pt-28 sm:pt-32">
+                    <Link href="/" className="block text-center">
+                        <span className="inline-block animate-shimmer font-display text-[2.9rem] leading-tight text-gold-foil drop-shadow-[0_2px_14px_rgba(242,193,78,0.35)] min-[400px]:text-[3.25rem] sm:text-7xl">
+                            Amigo invisible
+                        </span>
+                    </Link>
+                    <p className="mt-1 text-center text-xs font-semibold tracking-[0.35em] text-gold-light/70 uppercase text-on-sky">
+                        ✦ Navidad en familia ✦
+                    </p>
+                </div>
             </header>
-            <div className="flex flex-1 flex-col px-5 pt-6 pb-4 sm:px-8">
+            <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pt-8 sm:px-6">
                 {children}
             </div>
-            <footer className="flex flex-col items-center pb-6">
-                <Image src="/sled.svg" alt="" width={753} height={765} className="w-56 select-none"/>
-                <p className="mt-2 text-xs font-semibold tracking-[0.2em] text-primary/70 uppercase">
-                    Víctor Olmos © {new Date().getFullYear()}
-                </p>
-            </footer>
+            <SnowyVillage/>
         </div>
         </body>
         </html>

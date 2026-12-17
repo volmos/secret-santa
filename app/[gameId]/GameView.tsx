@@ -58,7 +58,7 @@ export default function GameView({gameId, game, realtime, pushPublicKey}: GameVi
         return (
             <div className="flex animate-fade-in flex-col gap-8">
                 <JoinGame gameId={gameId} ownerName={ownerName} title={details.title}/>
-                <GameSummary details={details} className="-mt-4 justify-center"/>
+                <GameSummary details={details}/>
                 <MemberList members={members}/>
             </div>
         );
@@ -69,7 +69,7 @@ export default function GameView({gameId, game, realtime, pushPublicKey}: GameVi
             <Card className="flex flex-col gap-4">
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                        {details.title && <p className="text-sm font-bold tracking-[0.15em] text-secondary uppercase">{details.title}</p>}
+                        {details.title && <p className="text-sm font-bold tracking-[0.2em] text-secondary uppercase">{details.title}</p>}
                         <h2 className="font-display text-3xl text-primary">¡Hola, {me.name}!</h2>
                         <p className="mt-1 text-ink/70">
                             {me.isOwner
@@ -94,11 +94,11 @@ export default function GameView({gameId, game, realtime, pushPublicKey}: GameVi
 
             {maxMembersToAvoid > 0 && (
                 <Link href={`/${gameId}/config`}
-                      className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-primary/20 p-4 text-primary transition-colors hover:border-primary/40 hover:bg-white/60">
-                    <UserX className="size-5 shrink-0" aria-hidden/>
+                      className="flex items-center gap-3 rounded-3xl bg-[#0f2649]/85 p-4 text-snow ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-[#163461]/90">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-gold-light ring-2 ring-gold/50"><UserX className="size-5" aria-hidden/></span>
                     <span className="flex-1">
-                        <span className="block font-semibold">¿Hay alguien a quien no quieras regalar?</span>
-                        <span className="block text-sm text-ink/60">
+                        <span className="block font-semibold text-gold-light">¿Hay alguien a quien no quieras regalar?</span>
+                        <span className="block text-sm text-snow/70">
                             {me.membersToAvoid.length > 0
                                 ? `Ahora mismo evitas a ${me.membersToAvoid.join(', ')}.`
                                 : 'Tu pareja, alguien con quien compartes casa… Puedes excluirle.'}
@@ -112,7 +112,7 @@ export default function GameView({gameId, game, realtime, pushPublicKey}: GameVi
             {me.isOwner ? (
                 <ResolvePanel gameId={gameId} memberCount={members.length} minMembers={minMembers}/>
             ) : (
-                <p className="flex items-center justify-center gap-2 text-center text-sm text-ink/60">
+                <p className="flex items-center justify-center gap-2 text-center text-sm text-snow/70 text-on-sky">
                     <Hourglass className="size-4" aria-hidden/> Esperando al sorteo…
                 </p>
             )}
