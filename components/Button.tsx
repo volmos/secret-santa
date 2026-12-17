@@ -1,42 +1,52 @@
-import { ButtonHTMLAttributes, useEffect, useState } from "react";
-import { cn } from "@/lib/tailwindUtil";
-import LoadingSpinner from "@/components/LoadingSpinner";
+import {ButtonHTMLAttributes} from "react";
+import {LoaderCircle} from "lucide-react";
+import {cn} from "@/lib/tailwindUtil";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     loading?: boolean;
-    onClickWithLoading?: () => Promise<void>;
-    variant?: 'primary' | 'secondary' | 'accent';
+    variant?: 'primary' | 'secondary' | 'festive' | 'ghost';
     size?: 'sm' | 'md' | 'lg';
 }
 
-export default function Button(props: ButtonProps) {
-    const {
-        children,
-        className,
-        loading,
-        onClickWithLoading,
-        variant = 'primary',
-        size = 'md',
-        ...buttonProps
-    } = props;
-    const [isLoading, setIsLoading] = useState(loading);
-    useEffect(() => {
-        setIsLoading(loading);
-    }, [loading]);
-    const onClick = onClickWithLoading ? async () => {
-        setIsLoading(true);
-        await onClickWithLoading();
-        setIsLoading(false);
-    } : buttonProps.onClick;
+const variants = {
+    primary: 'bg-primary text-white shadow-button hover:bg-primary-dark',
+    festive: 'bg-secondary text-white shadow-button hover:bg-secondary-dark',
+    secondary: 'bg-white text-primary ring-1 ring-primary/25 hover:bg-primary/5 hover:ring-primary/40',
+    ghost: 'text-primary hover:bg-primary/10',
+};
+
+const sizes = {
+    sm: 'h-9 px-4 text-sm',
+    md: 'h-12 px-6 text-base',
+    lg: 'h-14 px-8 text-lg',
+};
+
+export default function Button({
+    children,
+    className,
+    loading = false,
+    disabled,
+    variant = 'primary',
+    size = 'md',
+    type = 'button',
+    ...buttonProps
+}: ButtonProps) {
     return (
-        <button disabled={isLoading}
+        <button
+            type={type}
+            disabled={disabled || loading}
+            aria-busy={loading || undefined}
             {...buttonProps}
-            onClick={onClick}
             className={cn(
-                'bg-primary hover:bg-primary-light active:bg-primary-dark text-white px-8 py-4 rounded-full uppercase text-sm font-bold tracking-wider shadow-lg hover:shadow-xl hover:-translate-y-1 active:translate-y-0 transition-all duration-200 flex items-center justify-center gap-2',
-                className
+                'relative inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap',
+                'transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.97] cursor-pointer',
+                'disabled:pointer-events-none disabled:opacity-50',
+                variants[variant],
+                sizes[size],
+                className,
             )}>
-            {loading === true ? <LoadingSpinner /> : children}
+            {loading && <LoaderCircle className="absolute size-5 animate-spin" aria-hidden/>}
+            <span className={cn('inline-flex items-center gap-2', loading && 'invisible')}>{children}</span>
         </button>
     );
 }

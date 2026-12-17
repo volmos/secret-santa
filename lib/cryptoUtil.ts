@@ -24,11 +24,17 @@ function decryptWithKey(data: string, secretKey: string) {
     return decrypted;
 }
 
+// Fixed, public key only usable outside production so the app runs locally without any setup.
+const DEVELOPMENT_KEY = '0'.repeat(64);
+
 function getSecretKey() {
-    if (!process.env.SECRET_KEY) {
+    if (process.env.SECRET_KEY) {
+        return process.env.SECRET_KEY;
+    }
+    if (process.env.NODE_ENV === 'production') {
         throw new Error('SECRET_KEY is not defined');
     }
-    return process.env.SECRET_KEY;
+    return DEVELOPMENT_KEY;
 }
 
 export const encrypt = (text: string) => encryptWithKey(text, getSecretKey());

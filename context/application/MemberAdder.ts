@@ -20,7 +20,7 @@ export class MemberAdder {
         const member = Member.create(MemberName.create(command.memberName), MemberSecret.create(command.memberSecret));
         game.addMember(member);
         await this.gameRepository.update(game);
-        this.eventBus.publish(game.pullDomainEvents());
+        await this.eventBus.publish(game.pullDomainEvents());
     }
 
 }

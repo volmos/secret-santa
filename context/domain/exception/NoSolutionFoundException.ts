@@ -1,8 +1,8 @@
 
 export class NoSolutionFoundException extends Error {
 
-    constructor() {
-        super('No solution found');
+    constructor(message = 'No solution found') {
+        super(message);
     }
 
 }

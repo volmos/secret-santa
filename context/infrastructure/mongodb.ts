@@ -1,31 +1,16 @@
-import { MongoClient } from "mongodb";
+import {MongoClient} from "mongodb";
 
-if (!process.env.MONGODB_URI) {
-    throw new Error('Invalid/Missing environment variable: "MONGODB_URI"');
-}
+const options = {appName: "secret-santa"};
 
-const uri = process.env.MONGODB_URI;
-const options = { appName: "secret-santa" };
-
-let client: MongoClient;
-
-if (process.env.NODE_ENV === "development") {
-    // In development mode, use a global variable so that the value
-    // is preserved across module reloads caused by HMR (Hot Module Replacement).
-    const globalWithMongo = global as typeof globalThis & {
-        _mongoClient?: MongoClient;
-    };
-
-    if (!globalWithMongo._mongoClient) {
-        globalWithMongo._mongoClient = new MongoClient(uri, options);
+/**
+ * Returns a shared MongoClient. The client connects lazily on the first operation.
+ * In development it is kept in a global so hot reloads don't open new connections.
+ */
+export function getMongoClient(uri: string): MongoClient {
+    if (process.env.NODE_ENV !== "development") {
+        return new MongoClient(uri, options);
     }
-    client = globalWithMongo._mongoClient;
-} else {
-    // In production mode, it's best to not use a global variable.
-    client = new MongoClient(uri, options);
+    const globalWithMongo = globalThis as typeof globalThis & { _mongoClient?: MongoClient };
+    globalWithMongo._mongoClient ??= new MongoClient(uri, options);
+    return globalWithMongo._mongoClient;
 }
-
-// Export a module-scoped MongoClient. By doing this in a
-// separate module, the client can be shared across functions.
-
-export default client;

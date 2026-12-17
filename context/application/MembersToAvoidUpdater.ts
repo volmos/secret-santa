@@ -20,6 +20,6 @@ export class MembersToAvoidUpdater {
         const membersToAvoid = command.membersToAvoid.map(MemberName.create);
         game.updateMembersToAvoid(memberSecret, membersToAvoid);
         await this.gameRepository.update(game);
-        this.eventBus.publish(game.pullDomainEvents());
+        await this.eventBus.publish(game.pullDomainEvents());
     }
 }

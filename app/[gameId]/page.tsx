@@ -1,20 +1,27 @@
-import {getGame} from "@/app/actions";
-import Game from "@/app/[gameId]/Game";
-import {isError} from "@/lib/result";
+import type {Metadata} from "next";
+import GameView from "@/app/[gameId]/GameView";
+import {loadGame} from "@/app/[gameId]/loadGame";
+import {getPushPublicKey, isRealtimeEnabled} from "@/context/context";
 
-export default async function GamePage({params}: {
-    params: Promise<{ gameId: string }>,
-}) {
+type Props = { params: Promise<{ gameId: string }> };
+
+export async function generateMetadata({params}: Props): Promise<Metadata> {
     const {gameId} = await params;
-    const result = await getGame(gameId);
-    if (isError(result)) {
-        return null;
-    }
-    const game = result.data;
+    const game = await loadGame(gameId);
+    const owner = game.members.find(m => m.isOwner)?.name;
+    return {
+        title: game.details.title ?? (owner ? `Sorteo de ${owner}` : 'Sorteo'),
+        description: owner ? `${owner} te invita a su amigo invisible. ¡Apúntate!` : undefined,
+        robots: {index: false},
+    };
+}
+
+export default async function GamePage({params}: Props) {
+    const {gameId} = await params;
+    const game = await loadGame(gameId);
     return (
-        <main className="flex-grow flex flex-col">
-            <Game gameId={gameId} me={game.me} members={game.members} isResolved={game.isResolved}
-                  result={game.result}/>
+        <main className="flex flex-1 flex-col">
+            <GameView gameId={gameId} game={game} realtime={isRealtimeEnabled()} pushPublicKey={getPushPublicKey()}/>
         </main>
     );
 }

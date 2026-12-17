@@ -1,28 +1,74 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-:root {
-    --background: #F0EAD6; /* Eggshell */
-    --foreground: #2D3436;
-}
+@theme {
+    --color-primary: #2c5f2d;
+    --color-primary-light: #97bc62;
+    --color-primary-dark: #1e4220;
+    --color-secondary: #c62828;
+    --color-secondary-light: #ef5350;
+    --color-secondary-dark: #8e1b1b;
+    --color-accent: #f2b705;
+    --color-accent-light: #ffe7a3;
+    --color-cream: #f0ead6;
+    --color-paper: #fdfbf7;
+    --color-ink: #24332a;
 
-body {
-    color: var(--foreground);
-    background: var(--background);
-    font-family: var(--font-monserrat), sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
+    --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-yeseva), Georgia, serif;
 
-@media (min-width: 640px) {
-    body {
-        background-size: 50%;
+    --shadow-card: 0 1px 2px rgb(36 51 42 / 0.06), 0 12px 32px -12px rgb(36 51 42 / 0.22);
+    --shadow-button: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 6px 16px -6px rgb(36 51 42 / 0.45);
+
+    --animate-fade-in: fade-in 0.5s ease-out both;
+    --animate-pop: pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    --animate-wiggle: wiggle 2.4s ease-in-out infinite;
+    --animate-confetti: confetti 1.4s ease-out forwards;
+
+    @keyframes fade-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pop {
+        from { opacity: 0; transform: scale(0.6); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes wiggle {
+        0%, 70%, 100% { transform: rotate(0deg); }
+        75% { transform: rotate(-6deg); }
+        85% { transform: rotate(5deg); }
+        92% { transform: rotate(-3deg); }
+    }
+    @keyframes confetti {
+        from { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+        to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
     }
 }
 
-@media (min-width: 1024px) {
+@layer base {
+    html {
+        background-color: var(--color-cream);
+        background-image: url("/background.svg");
+        background-size: 260px;
+        color-scheme: light;
+    }
+
     body {
-        background-size: 30%;
+        @apply text-ink antialiased;
+    }
+
+    ::selection {
+        @apply bg-accent-light text-ink;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-primary;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }
